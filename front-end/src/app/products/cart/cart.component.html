@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shopping Cart</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+
+    .cart-item {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .cart-item:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      background-color: #fff;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .quantity-input {
+      width: 60px;
+    }
+
+    .btn-remove {
+      background-color: #dc3545;
+      color: #fff;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-remove:hover {
+      background-color: #c82333;
+    }
+
+    .cart-summary {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-checkout {
+      background-color: #28a745;
+      color: #fff;
+      transition: background-color 0.3s ease;
+    }
+
+    .btn-checkout:hover {
+      background-color: #218838;
+    }
+    .empty-cart {
+      text-align: center;
+      padding: 100px 20px;
+    }
+    .empty-cart img {
+      width: 180px;
+      margin-bottom: 20px;
+    }
+    .empty-cart h2 {
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .empty-cart p {
+      color: #6c757d;
+    }
+    .btn-shop {
+      margin-top: 20px;
+    }
+
+/* Base style for the input field */
+.quantity-input {
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px solid #aaa;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background-color: #f9f9f9;
+  color: #333;
+}
+
+/* Focus effect with animation */
+.quantity-input:focus {
+  border-color: #007bff; /* Vibrant blue */
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+  animation: pulse 0.6s ease-in-out; /* Add animation */
+}
+
+/* Hover effect for interactivity */
+.quantity-input:hover {
+  border-color: #0056b3; /* Slightly darker blue on hover */
+  background-color: #e7f1ff; /* Light blue background on hover */
+}
+
+/* Placeholder styling */
+.quantity-input::placeholder {
+  color: #aaa;
+  font-style: italic;
+}
+
+/* Add a smooth animation for focus effect */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Optional: Style for the surrounding column */
+.col-md-2 {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* Adjust the width of the form control */
+.form-control {
+  width: 100%;
+}
+
+  </style>
+</head>
+<body>
+  <div *ngIf="cartItems.length==0" class="container">
+    <div class="empty-cart">
+      <img src="https://cdn-icons-png.flaticon.com/512/2038/2038854.png" alt="Empty Cart">
+      <h2>Your Cart is Empty</h2>
+      <p>Looks like you haven’t added anything to your cart yet.</p>
+      <a href="" class="btn btn-primary btn-shop">Start Shopping</a>
+    </div>
+  </div>
+
+  <div class="container my-5">
+    <h2 *ngIf="cartItems.length!==0" class="mb-4">Your Shopping Cart</h2>
+    <div class="row g-4">
+      <!-- Cart Items -->
+      <div class="col-lg-8">
+        <!-- Cart Item 1 -->
+        <div *ngFor="let item of cartItems" class="card cart-item mb-3 p-3">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-2 text-center">
+              <img [src]="item.image" alt="Product Image" class="product-img" />
+            </div>
+            <div class="col-md-4">
+              <h5>{{item.title}}</h5>
+              <p class="mb-1 text-muted">Brand: ExampleBrand</p>
+              <p class="mb-0 text-muted">Color: Black</p>
+            </div>
+            <div class="col-md-2">
+              <input type="number" class="form-control quantity-input" [(ngModel)]="item.quantity"
+                (input)="onQtyChange(item)" min="1" />
+            </div>
+            <div class="col-md-2 text-end">
+              <h5>₹ {{item.total}}</h5>
+            </div>
+            <div class="col-md-2 text-end">
+              <button (click)="deleteCartItem(item.id)" class="btn btn-remove"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Repeat Cart Items as needed -->
+      </div>
+
+      <!-- Cart Summary -->
+      <div *ngIf="cartItems.length!==0" class="col-lg-4">
+        <div class="cart-summary">
+          <h4>Order Summary</h4>
+          <hr />
+          <div class="d-flex justify-content-between">
+            <span>Subtotal</span>
+            <span>{{totalCartAmount}}</span>
+          </div>
+          <!-- <div class="d-flex justify-content-between">
+            <span>Tax</span>
+            <span>₹180</span>
+          </div> -->
+          <div class="d-flex justify-content-between">
+            <span>Shipping</span>
+            <span>₹50</span>
+          </div>
+          <hr />
+          <div class="d-flex justify-content-between fw-bold">
+            <span>TOTAL: {{subTotal}}</span>
+            <span></span>
+          </div>
+          <button data-bs-toggle="modal" data-bs-target="#exampleModal" class="btn btn-checkout w-100 mt-3">Proceed to Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalLabel">Check out Form</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div *ngIf="!checkoutClickStatus">
+          <!-- initail div with delivery deatials -->
+          <h3>Delivery Address</h3>
+          <form [formGroup]="addressForm" >
+            <div class="form-floating mb-3">
+              <input name="name" formControlName="name" type="text" class="form-control" id="floatingInputname" placeholder="username please">
+              <label for="floatingInputname">username please</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input name="flatNo" formControlName="flatNo"  type="text" class="form-control" id="floatingInputno" placeholder="Apartment,flat number">
+              <label for="floatingInputno">Apartment,flat Number</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input name="state" formControlName="state" type="text" class="form-control" id="floatingInputstate" placeholder="state">
+              <label for="floatingInputstate">state</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input name="pin" formControlName="pin" type="text" class="form-control" id="floatingInputpin" placeholder="pincode">
+              <label for="floatingInputpin">pincode</label>
+            </div>
+          </form>
+        </div>
+        <!-- payment deatils -->
+         <div *ngIf="checkoutClickStatus">
+          <h5 class="text-primary">Payment Details</h5>
+          <h4 class="">Delivery Address</h4>
+          <p>{{name}}</p>
+          <p>{{flatNo}}</p>
+          <p>{{state}} {{pin}}</p>
+          <div>
+            <div  class="d-flex justify-content-between">
+          <h4>Total Amount : <span class="fw-bolder text-danger">{{subTotal}}</span></h4>
+          <button *ngIf="!offerBtnstatus"  (click)="offerBtn()" class="btn text-success"><i class="fa-solid fa-tag"></i>offers</button>
+         </div>
+
+         <!-- offer div -->
+          <ng-container *ngIf="!couponClickedstatus">
+          <div *ngIf="offerBtnstatus">
+            <!-- 10% offer -->
+             <img *ngIf="subTotal>10 && subTotal<500" width="100px" height="70px" (click)="discount10()" src="https://png.pngtree.com/png-clipart/20230323/original/pngtree-discount-10-off-png-image_9001132.png" alt="">
+
+             <img *ngIf="subTotal>=1500" width="100px" height="70px" (click)="discount50()" src="https://image.shutterstock.com/image-illustration/50-coupon-promotion-sale-website-260nw-2150336773.jpg" alt="">
+
+          </div>
+        </ng-container>
+
+        <div *ngIf="showSuccess">
+          <p>payment completd successfully.order has been palced</p>
+        </div>
+        <div *ngIf="showCancel">
+          <p>payment cancelled</p>
+        </div>
+        <div *ngIf="showError">
+          <p>payment failed.try again after some time</p>
+        </div>
+        </div>
+      </div>
+      </div>
+        <div *ngIf="showmodalFooter" class="modal-footer">
+          <button  *ngIf="!checkoutClickStatus" (click)="checkOut()" type="button" class="btn btn-primary">Check out</button>
+          <ng-container *ngIf="!showPaypal">
+          <button *ngIf="checkoutClickStatus" (click)="makepayment()"  type="button" class="btn btn-primary">Make Payment</button>
+        </ng-container>
+          
+          <div *ngIf="checkoutClickStatus" >
+            <ngx-paypal *ngIf="showPaypal" [config]="payPalConfig"></ngx-paypal>
+          </div>
+          
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
